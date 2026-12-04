@@ -1,33 +1,60 @@
-# Decide a submission. Runs on the pull request with no secrets: the proof is untrusted code, so nothing here can be leaked or used to post a verdict.
-# The checker script comes from the Thesis checker at a pinned ref, never from the pull request.
+# Decide a submission and send the verdict to the desk.
+#
+# Runs on pull_request_target, so GitHub always takes this file from the default branch: a pull request cannot change how it is judged, even by editing this workflow (an edited copy in a pull request is ignored). The pull request contributes one file, Proofs/Unit<N>.lean, and nothing else of it is used: the diff is checked before anything from the pull request runs, the checker comes from the checker's site, and Lean runs the proof in a bubblewrap sandbox with no network and no secrets.
+#
+# Two jobs split trust. `check` runs the untrusted proof with read-only permissions and no secrets; it uploads the verdict. `report` never touches the pull request's files: it reads the verdict, confirms with GitHub that the pull request is still at the commit that was checked, and posts the verdict signed with THSIS_CHECKER_SECRET.
+#
+# Where it runs: GitHub's machines by default. The repository variable THSIS_CHECKER_RUNS_ON (JSON, for example ["self-hosted","thesis-checker"]) moves the check onto registered checker machines instead; see checker/node in the Thesis repository.
 name: check
 on:
-  pull_request:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
     paths: ["Proofs/**"]
-permissions:
-  contents: read
+permissions: {}
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+# The desk's public API and the checker's site: public addresses, so they have defaults; the repository's variables override them (a development board).
 env:
-  BACKEND_URL: ${{ vars.BACKEND_URL }}
-  CHECKER_URL: ${{ vars.THSIS_CHECKER_URL }}
-  # swarm's repository and a pinned ref (a tag or a commit): swarmcheck, the kernel replay tool both kinds of unit are judged by, is built from it.
+  BACKEND_URL: ${{ vars.BACKEND_URL || 'https://api.thsis.org' }}
+  CHECKER_URL: ${{ vars.THSIS_CHECKER_URL || 'https://hypo.thsis.org/checker' }}
+  PR_NUMBER: ${{ github.event.pull_request.number }}
+  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.THSIS_CHECKER_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 120
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - name: The default branch, without credentials
+        uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
+          persist-credentials: false
+      - name: The pull request's commit, as data
+        run: |
+          git fetch --no-tags origin "+refs/pull/$PR_NUMBER/head:refs/thesis/head"
+          [ "$(git rev-parse refs/thesis/head)" = "$HEAD_SHA" ] || { echo "the pull request moved while this run started"; exit 1; }
+          echo "BASE=$(git merge-base HEAD refs/thesis/head)" >> "$GITHUB_ENV"
+      # The rule that the pull request adds exactly one file, checked on git's objects before any of its files are on disk. A pull request that touches anything else (a workflow, the lakefile, the manifest) is refused here and nothing of it runs.
       - name: The unit this pull request is for
         id: unit
         run: |
-          base="origin/${{ github.base_ref }}"
-          added=$(git diff --name-only --diff-filter=A "$base"...HEAD -- Proofs/ | head -n 1)
-          n=$(echo "$added" | sed -n 's#^Proofs/Unit\([0-9][0-9]*\)\.lean$#\1#p')
-          [ -n "$n" ] || { echo "No Proofs/Unit<N>.lean added"; exit 1; }
+          changed=$(git diff --name-status "$BASE" refs/thesis/head)
+          printf '%s\n' "$changed"
+          n=$(printf '%s\n' "$changed" | sed -n 's#^A\tProofs/Unit\([0-9][0-9]*\)\.lean$#\1#p')
+          if [ -z "$n" ] || [ "$(printf '%s\n' "$changed" | wc -l)" -ne 1 ]; then
+            python3 -c 'import json,sys; json.dump({"accepted": False, "reasons": ["the pull request must add exactly one file, Proofs/Unit<N>.lean, and change nothing else"], "axioms": None}, open(sys.argv[1], "w"))' "$RUNNER_TEMP/verdict.json"
+            echo "shape=wrong" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           echo "unit=$n" >> "$GITHUB_OUTPUT"
-          echo "base=$(git merge-base "$base" HEAD)" >> "$GITHUB_OUTPUT"
+          echo "shape=ok" >> "$GITHUB_OUTPUT"
+          git checkout --quiet --detach refs/thesis/head
       - name: The posted statement, from the desk's public API
+        if: steps.unit.outputs.shape == 'ok'
         run: |
           curl -fsS "$BACKEND_URL/units/${{ steps.unit.outputs.unit }}" -o "$RUNNER_TEMP/unit.json"
           python3 - "$RUNNER_TEMP/unit.json" "$RUNNER_TEMP/statements.json" <<'PY'
@@ -35,22 +62,29 @@ jobs:
           u = json.load(open(sys.argv[1]))
           s = u["statement"]
           json.dump({"commit": s["commit"], "toolchain": s["toolchain"], "statements": [{"key": s["key"], "declaration": s["declaration"], "module": s["module"]}]}, open(sys.argv[2], "w"))
-          print(s["key"])
           PY
           echo "KEY=$(python3 -c "import json;print(json.load(open('$RUNNER_TEMP/unit.json'))['statement']['key'])")" >> "$GITHUB_ENV"
           echo "KIND=$(python3 -c "import json;print(json.load(open('$RUNNER_TEMP/unit.json'))['unit']['kind'])")" >> "$GITHUB_ENV"
-      - name: The checker, from its pinned ref
+      - name: The checker, from the checker's site
+        if: steps.unit.outputs.shape == 'ok'
         run: curl -fsS "$CHECKER_URL/scripts/check.py" -o "$RUNNER_TEMP/check.py"
       - name: Lean and the Mathlib cache
+        if: steps.unit.outputs.shape == 'ok'
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - run: lake exe cache get
+          if ! command -v elan >/dev/null; then
+            curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+            echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          fi
+      - if: steps.unit.outputs.shape == 'ok'
+        run: lake exe cache get
       - name: The sandbox (bubblewrap; Ubuntu's runners block the user namespaces it needs until this sysctl is set)
+        if: steps.unit.outputs.shape == 'ok'
         run: |
-          sudo apt-get install -y -q bubblewrap
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          if ! command -v bwrap >/dev/null; then sudo apt-get install -y -q bubblewrap; fi
+          bwrap --unshare-all --ro-bind / / true 2>/dev/null || sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          bwrap --unshare-all --ro-bind / / true
       - name: swarmcheck, from its sources on the checker's site, on this project's toolchain
+        if: steps.unit.outputs.shape == 'ok'
         run: |
           dir="$RUNNER_TEMP/swarmcheck"
           curl -fsS "$CHECKER_URL/swarmcheck" -o "$RUNNER_TEMP/swarmcheck.list"
@@ -63,12 +97,60 @@ jobs:
           (cd "$dir" && lake build)
           echo "THSIS_SWARMCHECK=$dir/.lake/build/bin/swarmcheck" >> "$GITHUB_ENV"
       - name: Check
+        if: steps.unit.outputs.shape == 'ok'
         run: |
-          python3 "$RUNNER_TEMP/check.py" --project . --unit "${{ steps.unit.outputs.unit }}" --statements "$RUNNER_TEMP/statements.json" --statement-key "$KEY" --kind "$KIND" --base "${{ steps.unit.outputs.base }}" --sandbox on > "$RUNNER_TEMP/verdict.json" || true
+          python3 "$RUNNER_TEMP/check.py" --project . --unit "${{ steps.unit.outputs.unit }}" --statements "$RUNNER_TEMP/statements.json" --statement-key "$KEY" --kind "$KIND" --base "$BASE" --sandbox on > "$RUNNER_TEMP/verdict.json" || true
           cat "$RUNNER_TEMP/verdict.json"
-          python3 -c "import json,sys; sys.exit(0 if json.load(open('$RUNNER_TEMP/verdict.json'))['accepted'] else 1)"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: verdict
           path: ${{ runner.temp }}/verdict.json
+          if-no-files-found: ignore
+      - name: Accepted
+        run: python3 -c "import json,sys; sys.exit(0 if json.load(open('$RUNNER_TEMP/verdict.json'))['accepted'] else 1)"
+
+  report:
+    needs: check
+    if: always() && needs.check.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verdict
+      - name: Post the verdict, signed
+        env:
+          THSIS_CHECKER_SECRET: ${{ secrets.THSIS_CHECKER_SECRET }}
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, hmac, json, os, re, urllib.request
+          if not os.environ.get("THSIS_CHECKER_SECRET"):
+              raise SystemExit("THSIS_CHECKER_SECRET is not set on this repository")
+          v = json.load(open("verdict.json"))
+          number = os.environ["PR_NUMBER"]
+          # The pull request must still be at the commit that was checked; a push since then starts a new run, which reports instead.
+          api = urllib.request.Request(f"https://api.github.com/repos/{os.environ['REPO']}/pulls/{number}", headers={"authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "accept": "application/vnd.github+json"})
+          head = json.load(urllib.request.urlopen(api, timeout=30))["head"]["sha"]
+          if head != os.environ["HEAD_SHA"]:
+              raise SystemExit(f"pull request {number} is at {head}, not the checked commit {os.environ['HEAD_SHA']}")
+          pr = f"https://github.com/{os.environ['REPO']}/pull/{number}"
+          # What was checked, for the desk's proof log. The commit comes from GitHub's event; the other fields are kept only when they have the expected shape.
+          text = lambda k, pattern: v.get(k) if isinstance(v.get(k), str) and re.fullmatch(pattern, v[k]) else None
+          provenance = {
+              "statementKey": text("statementKey", r"[^\s]{1,512}"),
+              "proofPath": text("proofPath", r"Proofs/Unit[0-9]+\.lean"),
+              "proofSha256": text("proofSha256", r"[0-9a-f]{64}"),
+              "commit": os.environ["HEAD_SHA"],
+              "toolchain": text("toolchain", r"[A-Za-z0-9_./:+-]{1,128}"),
+              "mathlib": text("mathlib", r"[0-9a-f]{7,64}"),
+              "formalConjectures": text("formalConjectures", r"[0-9a-f]{7,64}"),
+          }
+          body = json.dumps({"pullRequest": pr, "accepted": bool(v.get("accepted")), "details": {"reasons": v.get("reasons", []), "axioms": v.get("axioms"), **provenance}}).encode()
+          sig = "sha256=" + hmac.new(os.environ["THSIS_CHECKER_SECRET"].encode(), body, hashlib.sha256).hexdigest()
+          req = urllib.request.Request(os.environ["BACKEND_URL"].rstrip("/") + "/checker/verdict", data=body, method="POST", headers={"content-type": "application/json", "x-thsis-signature": sig})
+          print(urllib.request.urlopen(req, timeout=30).read().decode())
+          PY
