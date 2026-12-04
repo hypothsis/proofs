@@ -133,11 +133,12 @@ jobs:
           v = json.load(open("verdict.json"))
           number = os.environ["PR_NUMBER"]
           # The pull request must still be at the commit that was checked; a push since then starts a new run, which reports instead.
-          api = urllib.request.Request(f"https://api.github.com/repos/{os.environ['REPO']}/pulls/{number}", headers={"authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "accept": "application/vnd.github+json"})
+          api = urllib.request.Request(f"https://api.github.com/repos/{os.environ['REPO']}/pulls/{number}", headers={"authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "accept": "application/vnd.github+json", "user-agent": "thesis-checker"})
           head = json.load(urllib.request.urlopen(api, timeout=30))["head"]["sha"]
           if head != os.environ["HEAD_SHA"]:
               raise SystemExit(f"pull request {number} is at {head}, not the checked commit {os.environ['HEAD_SHA']}")
           pr = f"https://github.com/{os.environ['REPO']}/pull/{number}"
+          # Every request names itself: Cloudflare, in front of the API, refuses Python's default user agent (error 1010).
           # What was checked, for the desk's proof log. The commit comes from GitHub's event; the other fields are kept only when they have the expected shape.
           text = lambda k, pattern: v.get(k) if isinstance(v.get(k), str) and re.fullmatch(pattern, v[k]) else None
           provenance = {
@@ -151,6 +152,6 @@ jobs:
           }
           body = json.dumps({"pullRequest": pr, "accepted": bool(v.get("accepted")), "details": {"reasons": v.get("reasons", []), "axioms": v.get("axioms"), **provenance}}).encode()
           sig = "sha256=" + hmac.new(os.environ["THSIS_CHECKER_SECRET"].encode(), body, hashlib.sha256).hexdigest()
-          req = urllib.request.Request(os.environ["BACKEND_URL"].rstrip("/") + "/checker/verdict", data=body, method="POST", headers={"content-type": "application/json", "x-thsis-signature": sig})
+          req = urllib.request.Request(os.environ["BACKEND_URL"].rstrip("/") + "/checker/verdict", data=body, method="POST", headers={"content-type": "application/json", "x-thsis-signature": sig, "user-agent": "thesis-checker"})
           print(urllib.request.urlopen(req, timeout=30).read().decode())
           PY
