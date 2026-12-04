@@ -4,7 +4,7 @@
 #
 # Two jobs split trust. `check` runs the untrusted proof with read-only permissions and no secrets; it uploads the verdict. `report` never touches the pull request's files: it reads the verdict, confirms with GitHub that the pull request is still at the commit that was checked, and posts the verdict signed with THSIS_CHECKER_SECRET.
 #
-# Where it runs: GitHub's machines by default. The repository variable THSIS_CHECKER_RUNS_ON (JSON, for example ["self-hosted","thesis-checker"]) moves the check onto registered checker machines instead; see checker/node in the Thesis repository.
+# Where it runs: GitHub's machines by default. The repository variable THSIS_CHECKER_RUNS_ON (JSON, for example ["self-hosted","thesis-checker"]) moves the check onto registered checker machines instead; see the node folder of the checker repository (https://git.thsis.org/thsis/checker).
 name: check
 on:
   pull_request_target:
