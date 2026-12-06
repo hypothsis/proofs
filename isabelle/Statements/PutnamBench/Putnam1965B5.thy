@@ -1,0 +1,16 @@
+(* From PutnamBench (https://github.com/trishullab/PutnamBench, commit a635813f5edf297d928f9bd5ef8324a26bdde09c), isabelle/putnam_1965_b5.thy, under the Apache License 2.0. Vendored by Thesis as the theory Putnam1965B5; only the comments are removed. *)
+theory Putnam1965B5
+  imports Complex_Main "HOL-Library.Cardinality"
+begin
+
+
+theorem putnam_1965_b5:
+  fixes E V :: nat
+  and simple :: "(('v::finite) \<times> 'v) set \<Rightarrow> bool"
+  defines "V \<equiv> CARD('v)"
+  and "simple \<equiv> \<lambda> G. (\<forall> v :: 'v. (v, v) \<notin> G) \<and> (\<forall> v w :: 'v. (v, w) \<in> G \<longrightarrow> (w, v) \<in> G)" 
+  assumes hE : "4 * E \<le> V ^ 2"
+  shows "\<exists> G :: ('v \<times> 'v) set. simple G \<and> card G = 2 * E \<and> (\<not>(\<exists> a b c :: 'v. (b, c) \<in> G \<and> (c, a) \<in> G \<and> (a, b) \<in> G))"
+  sorry
+
+end

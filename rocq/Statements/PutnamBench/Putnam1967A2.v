@@ -1,0 +1,22 @@
+(* From PutnamBench (https://github.com/trishullab/PutnamBench, commit a635813f5edf297d928f9bd5ef8324a26bdde09c), coq/src/putnam_1967_a2.v, under the MIT License. Vendored by Thesis as Putnam1967A2: the comments are removed, and top-level Variable and Hypothesis declarations are written as Parameter and Axiom, the same assumptions, visible to a proof file. *)
+From mathcomp Require Import all_ssreflect all_algebra fintype.
+From mathcomp Require Import reals normedtype topology sequences.
+From mathcomp Require Import classical_sets cardinality.
+Import numFieldNormedType.Exports.
+
+Set Implicit Arguments.
+Unset Strict Implicit.
+Unset Printing Implicit Defensive.
+
+Local Open Scope ring_scope.
+Local Open Scope classical_set_scope.
+Local Open Scope card_scope.
+
+Parameter R : realType.
+Theorem putnam_1967_a2
+    (S : nat -> nat)
+    (hS0 : S 0%nat = 1%nat)
+    (hSn : forall n : nat, ge n 1 -> [set : 'I_(S n)] #= [set A : 'M[int]_n |  A = A^T /\ (forall j, \sum_(i < n) (A i j) = 1) /\ (forall i j, A i j >= 0)])
+    : (forall n : nat, ge n 1 -> S (n.+1) = Nat.add (S n) (n * S (n.-1))) /\
+      (forall x : R, series (fun n : nat => (S n)%:~R * (x ^+ n) / (n`!)%:~R) @ \oo --> expR (x + (x ^+ 2) / 2)).
+Proof. Admitted.

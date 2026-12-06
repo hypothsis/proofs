@@ -1,5 +1,14 @@
 .lake/
 Checks/
+rocq/Checks/
+isabelle/Checks/
+*.vo
+*.vok
+*.vos
+*.glob
+.*.aux
+.lia.cache
+.nia.cache
 .thsis/
 thsis.sh
 __pycache__/

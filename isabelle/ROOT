@@ -1,0 +1,17 @@
+chapter Thesis
+
+(* The statements and proofs for local work: `isabelle build -d isabelle -v Thesis`. The checker builds each proof in a session of its own (Checks/ROOT). *)
+session Thesis in "." = "HOL-Analysis" +
+  options [quick_and_dirty]
+  sessions
+    "HOL-Library"
+    "HOL-Computational_Algebra"
+    "HOL-Number_Theory"
+    "HOL-Combinatorics"
+    "HOL-Probability"
+    "HOL-Real_Asymp"
+    "HOL-Algebra"
+    "HOL-Complex_Analysis"
+  directories
+    "Statements/PutnamBench"
+    "Proofs"

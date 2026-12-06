@@ -1,0 +1,23 @@
+/- From FATE (https://github.com/frenzymath, commit a6fb49ee85fd05bb8ce9fc66e1c66797b5a0592d), FATEX/48.lean, under the MIT License (Copyright (c) 2025 FrenzyMath). Vendored by Thesis as FATE.X48. -/
+import Mathlib
+
+namespace FATE.X48
+
+namespace Problem48
+
+/--
+A commutative ring \( A \) is \textit{absolutely flat} if every \( A \)-module is flat.
+-/
+class IsAbsolutelyFlat (R : Type) [CommRing R] : Prop where
+  out ⦃P : Type⦄ [AddCommGroup P] [Module R P] : Module.Flat R P
+
+/--
+Prove that \( A \) is absolutely flat if and only if every principal ideal is idempotent.
+-/
+theorem isAbsolutelyFlat_iff_principal_ideal_idempotent (R : Type) [CommRing R] :
+    IsAbsolutelyFlat R ↔ (∀ I : Ideal R, I.IsPrincipal → I ^ 2 = I) := by
+  sorry
+
+end Problem48
+
+end FATE.X48

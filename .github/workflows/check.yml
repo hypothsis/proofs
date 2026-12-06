@@ -1,15 +1,15 @@
 # Decide a submission and send the verdict to the desk.
 #
-# Runs on pull_request_target, so GitHub always takes this file from the default branch: a pull request cannot change how it is judged, even by editing this workflow (an edited copy in a pull request is ignored). The pull request contributes one file, Proofs/Unit<N>.lean, and nothing else of it is used: the diff is checked before anything from the pull request runs, the checker comes from the checker's site, and Lean runs the proof in a bubblewrap sandbox with no network and no secrets.
+# Runs on pull_request_target, so GitHub always takes this file from the default branch: a pull request cannot change how it is judged, even by editing this workflow (an edited copy in a pull request is ignored). The pull request contributes one file and nothing else of it is used: Proofs/Unit<N>.lean for Lean, rocq/Proofs/Unit<N>.v for Rocq, or isabelle/Proofs/Unit<N>.thy for Isabelle. The diff is checked before anything from the pull request runs, the checker comes from the checker's site, and the proof runs with no network and no secrets: Lean in a bubblewrap sandbox, Rocq and Isabelle in their pinned container images with networking off.
 #
-# Two jobs split trust. `check` runs the untrusted proof with read-only permissions and no secrets; it uploads the verdict. `report` never touches the pull request's files: it reads the verdict, confirms with GitHub that the pull request is still at the commit that was checked, and posts the verdict signed with THSIS_CHECKER_SECRET.
+# The jobs split trust. `shape` reads the diff as git objects and says which language's check runs, or refuses the pull request. `check`, `check-rocq`, and `check-isabelle` run the untrusted proof with read-only permissions and no secrets, and upload the verdict. `report` never touches the pull request's files: it reads the verdict, confirms with GitHub that the pull request is still at the commit that was checked, and posts the verdict signed with THSIS_CHECKER_SECRET.
 #
-# Where it runs: GitHub's machines by default. The repository variable THSIS_CHECKER_RUNS_ON (JSON, for example ["self-hosted","thesis-checker"]) moves the check onto registered checker machines instead; see the node folder of the checker repository (https://git.thsis.org/thsis/checker).
+# Where it runs: GitHub's machines by default. The repository variable THSIS_CHECKER_RUNS_ON (JSON, for example ["self-hosted","thesis-checker"]) moves the Lean check onto registered checker machines instead; see the node folder of the checker repository (https://git.thsis.org/thsis/checker). THSIS_ROCQ_IMAGE and THSIS_ISABELLE_IMAGE name the Rocq and Isabelle images, by digest (built from the checker repository's images folder).
 name: check
 on:
   pull_request_target:
     types: [opened, synchronize, reopened]
-    paths: ["Proofs/**"]
+    paths: ["Proofs/**", "rocq/Proofs/**", "isabelle/Proofs/**"]
 permissions: {}
 concurrency:
   group: check-${{ github.event.pull_request.number }}
@@ -21,11 +21,14 @@ env:
   PR_NUMBER: ${{ github.event.pull_request.number }}
   HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 jobs:
-  check:
-    runs-on: ${{ fromJSON(vars.THSIS_CHECKER_RUNS_ON || '"ubuntu-latest"') }}
-    timeout-minutes: 120
+  shape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
+    outputs:
+      unit: ${{ steps.unit.outputs.unit }}
+      language: ${{ steps.unit.outputs.language }}
     steps:
       - name: The default branch, without credentials
         uses: actions/checkout@v4
@@ -37,54 +40,80 @@ jobs:
         run: |
           git fetch --no-tags origin "+refs/pull/$PR_NUMBER/head:refs/thesis/head"
           [ "$(git rev-parse refs/thesis/head)" = "$HEAD_SHA" ] || { echo "the pull request moved while this run started"; exit 1; }
-          echo "BASE=$(git merge-base HEAD refs/thesis/head)" >> "$GITHUB_ENV"
-      # The rule that the pull request adds exactly one file, checked on git's objects before any of its files are on disk. A pull request that touches anything else (a workflow, the lakefile, the manifest) is refused here and nothing of it runs.
-      - name: The unit this pull request is for
+      # The rule that the pull request adds exactly one proof file, checked on git's objects before any of its files are on disk. A pull request that touches anything else (a workflow, a project file, a statement) is refused here and nothing of it runs.
+      - name: The unit and language this pull request is for
         id: unit
         run: |
-          changed=$(git diff --name-status "$BASE" refs/thesis/head)
+          base=$(git merge-base HEAD refs/thesis/head)
+          changed=$(git diff --name-status "$base" refs/thesis/head)
           printf '%s\n' "$changed"
-          n=$(printf '%s\n' "$changed" | sed -n 's#^A\tProofs/Unit\([0-9][0-9]*\)\.lean$#\1#p')
-          if [ -z "$n" ] || [ "$(printf '%s\n' "$changed" | wc -l)" -ne 1 ]; then
-            python3 -c 'import json,sys; json.dump({"accepted": False, "reasons": ["the pull request must add exactly one file, Proofs/Unit<N>.lean, and change nothing else"], "axioms": None}, open(sys.argv[1], "w"))' "$RUNNER_TEMP/verdict.json"
-            echo "shape=wrong" >> "$GITHUB_OUTPUT"
+          lean=$(printf '%s\n' "$changed" | sed -n 's#^A\tProofs/Unit\([0-9][0-9]*\)\.lean$#\1#p')
+          rocq=$(printf '%s\n' "$changed" | sed -n 's#^A\trocq/Proofs/Unit\([0-9][0-9]*\)\.v$#\1#p')
+          isabelle=$(printf '%s\n' "$changed" | sed -n 's#^A\tisabelle/Proofs/Unit\([0-9][0-9]*\)\.thy$#\1#p')
+          if [ "$(printf '%s\n' "$changed" | wc -l)" -eq 1 ] && [ -n "$lean$rocq$isabelle" ]; then
+            if [ -n "$lean" ]; then echo "unit=$lean" >> "$GITHUB_OUTPUT"; echo "language=lean" >> "$GITHUB_OUTPUT"
+            elif [ -n "$rocq" ]; then echo "unit=$rocq" >> "$GITHUB_OUTPUT"; echo "language=rocq" >> "$GITHUB_OUTPUT"
+            else echo "unit=$isabelle" >> "$GITHUB_OUTPUT"; echo "language=isabelle" >> "$GITHUB_OUTPUT"; fi
             exit 0
           fi
-          echo "unit=$n" >> "$GITHUB_OUTPUT"
-          echo "shape=ok" >> "$GITHUB_OUTPUT"
+          python3 -c 'import json,sys; json.dump({"accepted": False, "reasons": ["the pull request must add exactly one proof file (Proofs/Unit<N>.lean, rocq/Proofs/Unit<N>.v, or isabelle/Proofs/Unit<N>.thy) and change nothing else"], "axioms": None}, open(sys.argv[1], "w"))' "$RUNNER_TEMP/verdict.json"
+          echo "language=none" >> "$GITHUB_OUTPUT"
+      - if: steps.unit.outputs.language == 'none'
+        uses: actions/upload-artifact@v4
+        with:
+          name: verdict
+          path: ${{ runner.temp }}/verdict.json
+
+  check:
+    needs: shape
+    if: needs.shape.outputs.language == 'lean'
+    runs-on: ${{ fromJSON(vars.THSIS_CHECKER_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    env:
+      UNIT: ${{ needs.shape.outputs.unit }}
+    steps:
+      - name: The default branch, without credentials
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The pull request's commit
+        run: |
+          git fetch --no-tags origin "+refs/pull/$PR_NUMBER/head:refs/thesis/head"
+          [ "$(git rev-parse refs/thesis/head)" = "$HEAD_SHA" ] || { echo "the pull request moved while this run started"; exit 1; }
+          echo "BASE=$(git merge-base HEAD refs/thesis/head)" >> "$GITHUB_ENV"
           git checkout --quiet --detach refs/thesis/head
       - name: The posted statement, from the desk's public API
-        if: steps.unit.outputs.shape == 'ok'
         run: |
-          curl -fsS "$BACKEND_URL/units/${{ steps.unit.outputs.unit }}" -o "$RUNNER_TEMP/unit.json"
-          python3 - "$RUNNER_TEMP/unit.json" "$RUNNER_TEMP/statements.json" <<'PY'
+          curl -fsS "$BACKEND_URL/units/$UNIT" -o "$RUNNER_TEMP/unit.json"
+          python3 - "$RUNNER_TEMP/unit.json" "$RUNNER_TEMP/statements.json" lean <<'PY'
           import json, sys
           u = json.load(open(sys.argv[1]))
           s = u["statement"]
-          json.dump({"commit": s["commit"], "toolchain": s["toolchain"], "statements": [{"key": s["key"], "declaration": s["declaration"], "module": s["module"]}]}, open(sys.argv[2], "w"))
+          if s.get("language", "lean") != sys.argv[3]:
+              raise SystemExit(f"unit {u['unit']['id']} is in {s.get('language')}, not {sys.argv[3]}")
+          json.dump({"commit": s["commit"], "toolchain": s["toolchain"], "statements": [{"key": s["key"], "declaration": s["declaration"], "module": s["module"], "file": s["file"]}]}, open(sys.argv[2], "w"))
           PY
           echo "KEY=$(python3 -c "import json;print(json.load(open('$RUNNER_TEMP/unit.json'))['statement']['key'])")" >> "$GITHUB_ENV"
           echo "KIND=$(python3 -c "import json;print(json.load(open('$RUNNER_TEMP/unit.json'))['unit']['kind'])")" >> "$GITHUB_ENV"
       - name: The checker, from the checker's site
-        if: steps.unit.outputs.shape == 'ok'
         run: curl -fsS "$CHECKER_URL/scripts/check.py" -o "$RUNNER_TEMP/check.py"
       - name: Lean and the Mathlib cache
-        if: steps.unit.outputs.shape == 'ok'
         run: |
           if ! command -v elan >/dev/null; then
             curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
             echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           fi
-      - if: steps.unit.outputs.shape == 'ok'
-        run: lake exe cache get
+      - run: lake exe cache get
       - name: The sandbox (bubblewrap; Ubuntu's runners block the user namespaces it needs until this sysctl is set)
-        if: steps.unit.outputs.shape == 'ok'
         run: |
           if ! command -v bwrap >/dev/null; then sudo apt-get install -y -q bubblewrap; fi
           bwrap --unshare-all --ro-bind / / true 2>/dev/null || sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           bwrap --unshare-all --ro-bind / / true
       - name: swarmcheck, from its sources on the checker's site, on this project's toolchain
-        if: steps.unit.outputs.shape == 'ok'
         run: |
           dir="$RUNNER_TEMP/swarmcheck"
           curl -fsS "$CHECKER_URL/swarmcheck" -o "$RUNNER_TEMP/swarmcheck.list"
@@ -97,9 +126,72 @@ jobs:
           (cd "$dir" && lake build)
           echo "THSIS_SWARMCHECK=$dir/.lake/build/bin/swarmcheck" >> "$GITHUB_ENV"
       - name: Check
-        if: steps.unit.outputs.shape == 'ok'
         run: |
-          python3 "$RUNNER_TEMP/check.py" --project . --unit "${{ steps.unit.outputs.unit }}" --statements "$RUNNER_TEMP/statements.json" --statement-key "$KEY" --kind "$KIND" --base "$BASE" --sandbox on > "$RUNNER_TEMP/verdict.json" || true
+          python3 "$RUNNER_TEMP/check.py" --project . --unit "$UNIT" --statements "$RUNNER_TEMP/statements.json" --statement-key "$KEY" --kind "$KIND" --base "$BASE" --sandbox on > "$RUNNER_TEMP/verdict.json" || true
+          cat "$RUNNER_TEMP/verdict.json"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verdict
+          path: ${{ runner.temp }}/verdict.json
+          if-no-files-found: ignore
+      - name: Accepted
+        run: python3 -c "import json,sys; sys.exit(0 if json.load(open('$RUNNER_TEMP/verdict.json'))['accepted'] else 1)"
+
+  # Rocq and Isabelle run in their pinned images, started with networking off, every capability dropped, and nothing of the runner's environment: the container is the sandbox (bubblewrap cannot create namespaces inside one), and the checker runs in it with --sandbox off. Neither language runs code from a proof once the checker has refused, before building, every command that loads or runs code (Declare ML Module in Rocq; ML, setup, and oracles in Isabelle).
+  check-formal:
+    needs: shape
+    if: needs.shape.outputs.language == 'rocq' || needs.shape.outputs.language == 'isabelle'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    env:
+      UNIT: ${{ needs.shape.outputs.unit }}
+      LANGUAGE: ${{ needs.shape.outputs.language }}
+      ROCQ_IMAGE: ${{ vars.THSIS_ROCQ_IMAGE }}
+      ISABELLE_IMAGE: ${{ vars.THSIS_ISABELLE_IMAGE }}
+    steps:
+      - name: The default branch, without credentials
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The pull request's commit
+        run: |
+          git fetch --no-tags origin "+refs/pull/$PR_NUMBER/head:refs/thesis/head"
+          [ "$(git rev-parse refs/thesis/head)" = "$HEAD_SHA" ] || { echo "the pull request moved while this run started"; exit 1; }
+          echo "BASE=$(git merge-base HEAD refs/thesis/head)" >> "$GITHUB_ENV"
+          git checkout --quiet --detach refs/thesis/head
+      - name: The posted statement, from the desk's public API
+        run: |
+          curl -fsS "$BACKEND_URL/units/$UNIT" -o "$RUNNER_TEMP/unit.json"
+          python3 - "$RUNNER_TEMP/unit.json" "$RUNNER_TEMP/statements.json" "$LANGUAGE" <<'PY'
+          import json, sys
+          u = json.load(open(sys.argv[1]))
+          s = u["statement"]
+          if s.get("language", "lean") != sys.argv[3]:
+              raise SystemExit(f"unit {u['unit']['id']} is in {s.get('language')}, not {sys.argv[3]}")
+          json.dump({"commit": s["commit"], "toolchain": s["toolchain"], "statements": [{"key": s["key"], "declaration": s["declaration"], "module": s["module"], "file": s["file"]}]}, open(sys.argv[2], "w"))
+          PY
+          echo "KEY=$(python3 -c "import json;print(json.load(open('$RUNNER_TEMP/unit.json'))['statement']['key'])")" >> "$GITHUB_ENV"
+          echo "KIND=$(python3 -c "import json;print(json.load(open('$RUNNER_TEMP/unit.json'))['unit']['kind'])")" >> "$GITHUB_ENV"
+      - name: The checker, from the checker's site
+        run: curl -fsS "$CHECKER_URL/scripts/check_$LANGUAGE.py" -o "$RUNNER_TEMP/check.py"
+      - name: Check, in the language's image with no network
+        run: |
+          if [ "$LANGUAGE" = rocq ]; then IMAGE="$ROCQ_IMAGE"; else IMAGE="$ISABELLE_IMAGE"; fi
+          if [ -z "$IMAGE" ]; then
+            python3 -c 'import json,sys; json.dump({"accepted": False, "reasons": [f"this repository has no {sys.argv[2]} image configured (THSIS_{sys.argv[2].upper()}_IMAGE), so it cannot check {sys.argv[2]} proofs yet"], "axioms": None, "language": sys.argv[2]}, open(sys.argv[1], "w"))' "$RUNNER_TEMP/verdict.json" "$LANGUAGE"
+            cat "$RUNNER_TEMP/verdict.json"
+            exit 0
+          fi
+          docker pull --quiet "$IMAGE"
+          chmod -R a+rwX .
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --pids-limit 1024 -v "$PWD:/work" -v "$RUNNER_TEMP:/thsis:ro" -w /work \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            "$IMAGE" python3 /thsis/check.py --project /work --unit "$UNIT" --statements /thsis/statements.json --statement-key "$KEY" --kind "$KIND" --base "$BASE" --sandbox off > "$RUNNER_TEMP/verdict.json" || true
           cat "$RUNNER_TEMP/verdict.json"
       - if: always()
         uses: actions/upload-artifact@v4
@@ -111,8 +203,8 @@ jobs:
         run: python3 -c "import json,sys; sys.exit(0 if json.load(open('$RUNNER_TEMP/verdict.json'))['accepted'] else 1)"
 
   report:
-    needs: check
-    if: always() && needs.check.result != 'cancelled'
+    needs: [shape, check, check-formal]
+    if: always() && needs.shape.result == 'success' && needs.check.result != 'cancelled' && needs.check-formal.result != 'cancelled'
     runs-on: ubuntu-latest
     permissions:
       pull-requests: read
@@ -125,6 +217,7 @@ jobs:
           THSIS_CHECKER_SECRET: ${{ secrets.THSIS_CHECKER_SECRET }}
           GITHUB_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          LANGUAGE: ${{ needs.shape.outputs.language }}
         run: |
           python3 - <<'PY'
           import hashlib, hmac, json, os, re, urllib.request
@@ -132,25 +225,32 @@ jobs:
               raise SystemExit("THSIS_CHECKER_SECRET is not set on this repository")
           v = json.load(open("verdict.json"))
           number = os.environ["PR_NUMBER"]
+          # Every request names itself: Cloudflare, in front of the API, refuses Python's default user agent (error 1010).
           # The pull request must still be at the commit that was checked; a push since then starts a new run, which reports instead.
           api = urllib.request.Request(f"https://api.github.com/repos/{os.environ['REPO']}/pulls/{number}", headers={"authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "accept": "application/vnd.github+json", "user-agent": "thesis-checker"})
           head = json.load(urllib.request.urlopen(api, timeout=30))["head"]["sha"]
           if head != os.environ["HEAD_SHA"]:
               raise SystemExit(f"pull request {number} is at {head}, not the checked commit {os.environ['HEAD_SHA']}")
           pr = f"https://github.com/{os.environ['REPO']}/pull/{number}"
-          # Every request names itself: Cloudflare, in front of the API, refuses Python's default user agent (error 1010).
-          # What was checked, for the desk's proof log. The commit comes from GitHub's event; the other fields are kept only when they have the expected shape.
+          # What was checked, for the desk's proof log. The commit and the language come from this run, not from the artifact the untrusted check produced; the other fields are kept only when they have the expected shape.
+          language = os.environ["LANGUAGE"] if os.environ["LANGUAGE"] in ("lean", "rocq", "isabelle") else None
+          paths = {"lean": r"Proofs/Unit[0-9]+\.lean", "rocq": r"rocq/Proofs/Unit[0-9]+\.v", "isabelle": r"isabelle/Proofs/Unit[0-9]+\.thy"}
           text = lambda k, pattern: v.get(k) if isinstance(v.get(k), str) and re.fullmatch(pattern, v[k]) else None
+          names = lambda k: sorted(x for x in v.get(k) or [] if isinstance(x, str) and re.fullmatch(r"[A-Za-z0-9_.'@-]{1,200}", x)) if isinstance(v.get(k), list) else None
+          libraries = [{"name": l["name"], "version": l["version"]} for l in v.get("libraries") or [] if isinstance(l, dict) and isinstance(l.get("name"), str) and isinstance(l.get("version"), str) and re.fullmatch(r"[A-Za-z0-9_.+-]{1,64}", l["name"]) and re.fullmatch(r"[A-Za-z0-9_.:+-]{1,64}", l["version"])][:20]
           provenance = {
+              "language": language,
               "statementKey": text("statementKey", r"[^\s]{1,512}"),
-              "proofPath": text("proofPath", r"Proofs/Unit[0-9]+\.lean"),
+              "proofPath": text("proofPath", paths.get(language, r"(?!)")),
               "proofSha256": text("proofSha256", r"[0-9a-f]{64}"),
               "commit": os.environ["HEAD_SHA"],
-              "toolchain": text("toolchain", r"[A-Za-z0-9_./:+-]{1,128}"),
+              "toolchain": text("toolchain", r"[A-Za-z0-9_./:+ -]{1,128}"),
+              "libraries": libraries,
               "mathlib": text("mathlib", r"[0-9a-f]{7,64}"),
               "formalConjectures": text("formalConjectures", r"[0-9a-f]{7,64}"),
+              "kernels": names("kernels"),
           }
-          body = json.dumps({"pullRequest": pr, "accepted": bool(v.get("accepted")), "details": {"reasons": v.get("reasons", []), "axioms": v.get("axioms"), **provenance}}).encode()
+          body = json.dumps({"pullRequest": pr, "accepted": bool(v.get("accepted")), "details": {"reasons": v.get("reasons", []), "axioms": names("axioms"), "assumptions": names("assumptions"), **provenance}}).encode()
           sig = "sha256=" + hmac.new(os.environ["THSIS_CHECKER_SECRET"].encode(), body, hashlib.sha256).hexdigest()
           req = urllib.request.Request(os.environ["BACKEND_URL"].rstrip("/") + "/checker/verdict", data=body, method="POST", headers={"content-type": "application/json", "x-thsis-signature": sig, "user-agent": "thesis-checker"})
           print(urllib.request.urlopen(req, timeout=30).read().decode())

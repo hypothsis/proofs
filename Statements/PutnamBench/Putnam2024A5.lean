@@ -1,0 +1,27 @@
+/- From PutnamBench (https://github.com/trishullab/PutnamBench, commit a635813f5edf297d928f9bd5ef8324a26bdde09c), lean4/src/putnam_2024_a5.lean, under the Apache License 2.0. The problem's wording is the MAA's and is left out here; read it at https://github.com/trishullab/PutnamBench/blob/a635813f5edf297d928f9bd5ef8324a26bdde09c/lean4/src/putnam_2024_a5.lean. -/
+import Mathlib
+
+open MeasureTheory
+open scoped ENNReal
+open scoped EuclideanGeometry
+
+namespace PutnamBench
+
+noncomputable abbrev putnam_2024_a5_solution : Set ℝ :=
+  {0}
+
+theorem putnam_2024_a5 (IsIntersecting : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) → Prop)
+    (IsIntersecting_def : ∀ r P Q,
+      IsIntersecting r P Q ↔ (line[ℝ,P,Q] : Set (EuclideanSpace ℝ (Fin 2)))
+      ∩ Metric.sphere ((WithLp.equiv _ _).symm ![r, 0]) 1 ≠ ∅)
+    (ProbIntersect : ℝ → ℝ≥0∞)
+    (ProbIntersect_def : ∀ r,
+      ProbIntersect r = volume {(s, t) : ℝ × ℝ | s ∈ Set.Icc 0 1 ∧ t ∈ Set.Icc 0 1 ∧
+        IsIntersecting r
+          ((WithLp.equiv _ _).symm ![9 * Real.cos (2 * Real.pi * s), 9 * Real.sin (2 * Real.pi * s)])
+          ((WithLp.equiv _ _).symm ![9 * Real.cos (2 * Real.pi * t), 9 * Real.sin (2 * Real.pi * t)]) }) :
+    {r | r ∈ Set.Icc 0 8 ∧ ProbIntersect r = ⨅ x ∈ Set.Icc 0 8, ProbIntersect x} =
+      putnam_2024_a5_solution :=
+  sorry
+
+end PutnamBench

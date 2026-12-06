@@ -1,0 +1,14 @@
+/- From FATE (https://github.com/frenzymath, commit 4eb33c8ccd0ff058b461cd763cc406509129743f), FATEM/128.lean, under the MIT License (Copyright (c) 2025 FrenzyMath). Vendored by Thesis as FATE.M128. -/
+import Mathlib
+
+namespace FATE.M128
+
+/--
+Let $n \in \mathbb{Z}$ with $n \geq 3$. Prove the following: $Z\left(D_{2 n}\right)=1$
+if $n$ is odd.
+-/
+theorem DihedralGroup.center_eq_bot_of_odd (n : ℕ) [NeZero n] (ge : n ≥ 2) (h : Odd n) :
+    (Subgroup.center (DihedralGroup n) = ⊥) := by
+  sorry
+
+end FATE.M128

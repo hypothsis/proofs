@@ -1,0 +1,20 @@
+/- From PutnamBench (https://github.com/trishullab/PutnamBench, commit a635813f5edf297d928f9bd5ef8324a26bdde09c), lean4/src/putnam_1974_b6.lean, under the Apache License 2.0. The problem's wording is the MAA's and is left out here; read it at https://github.com/trishullab/PutnamBench/blob/a635813f5edf297d928f9bd5ef8324a26bdde09c/lean4/src/putnam_1974_b6.lean. -/
+import Mathlib
+
+open Set Nat Polynomial Filter Topology
+
+namespace PutnamBench
+
+noncomputable abbrev putnam_1974_b6_solution : (ℕ × ℕ × ℕ) :=
+  ((2^1000 - 1)/3, (2^1000 - 1)/3, 1 + (2^1000 - 1)/3)
+
+theorem putnam_1974_b6 (n : ℤ)
+(hn : n = 1000)
+(count0 count1 count2 : ℕ)
+(hcount0 : count0 = {S | S ⊆ Finset.Icc 1 n ∧ S.card ≡ 0 [MOD 3]}.ncard)
+(hcount1 : count1 = {S | S ⊆ Finset.Icc 1 n ∧ S.card ≡ 1 [MOD 3]}.ncard)
+(hcount2 : count2 = {S | S ⊆ Finset.Icc 1 n ∧ S.card ≡ 2 [MOD 3]}.ncard)
+: (count0, count1, count2) = putnam_1974_b6_solution :=
+  sorry
+
+end PutnamBench

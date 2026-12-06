@@ -5,7 +5,7 @@ defaultTargets = ["Proofs"]
 [[require]]
 name = "formal_conjectures"
 git = "https://github.com/google-deepmind/formal-conjectures"
-rev = "f606af160664c5a10952e9a957b100a1cd45bbeb"
+rev = "e1528c85e79cbeb98f16943eeef9079c068c79e7"
 
 # Statements vendored from other benchmarks on the same Mathlib (PutnamBench, Apache 2.0; see Statements/PutnamBench), one module per problem, written by the checker's export_putnam.py (https://git.thsis.org/thsis/checker).
 [[lean_lib]]

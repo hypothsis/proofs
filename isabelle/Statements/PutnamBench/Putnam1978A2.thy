@@ -1,0 +1,23 @@
+(* From PutnamBench (https://github.com/trishullab/PutnamBench, commit a635813f5edf297d928f9bd5ef8324a26bdde09c), isabelle/putnam_1978_a2.thy, under the Apache License 2.0. Vendored by Thesis as the theory Putnam1978A2; only the comments are removed. *)
+theory Putnam1978A2
+  imports Complex_Main "HOL-Analysis.Finite_Cartesian_Product" "HOL-Analysis.Determinants"
+begin
+
+
+theorem putnam_1978_a2:
+  fixes n :: "nat"
+    and a b :: "real"
+    and A :: "real^'n^'n"
+    and c :: "'n \<Rightarrow> real"
+    and p :: "real \<Rightarrow> real"
+    and prm :: "'n \<Rightarrow> nat"
+  defines "A \<equiv> \<chi> i j :: 'n. if prm i < prm j then a else (if prm i > prm j then b else c i)"
+    and "p \<equiv> \<lambda> x :: real. (\<Prod> i :: 'n \<in> UNIV. (c i - x))"
+  assumes htype : "CARD('n) = n"
+    and hprmresbij : "prm ` UNIV = {0..n-1}"
+    and hab : "a \<noteq> b"
+    and npos : "n > 0"
+  shows "det A = ((b * p a - a * p b) / (b - a))"
+  sorry
+
+end
