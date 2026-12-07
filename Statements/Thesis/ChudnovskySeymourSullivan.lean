@@ -1,5 +1,6 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit c74464adc399d66affb91213e7290d92c91615d0), ChudnovskySeymourSullivan.lean, under the MIT License. Vendored by Thesis as Thesis.ChudnovskySeymourSullivan. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit d2e20bd39290ceabd071db80b00c41c4ffcac4dd), ChudnovskySeymourSullivan.lean, under the MIT License. Vendored by Thesis as Thesis.ChudnovskySeymourSullivan. -/
 import Mathlib
+import ThesisLib.Digraph.Cycle
 
 namespace Thesis.ChudnovskySeymourSullivan
 
@@ -16,9 +17,7 @@ A digraph is modeled by its arc relation `adj` on a finite vertex type.
 
 namespace ChudnovskySeymourSullivan
 
-/-- `c` lists the vertices of a directed cycle of length `k` in order: `k ≥ 1`, the vertices are distinct, and each vertex has an arc to the next one, the last to the first. -/
-def IsDirectedCycle {V : Type*} (r : V → V → Prop) {k : ℕ} (c : Fin k → V) : Prop :=
-  0 < k ∧ Function.Injective c ∧ ∀ i, r (c i) (c (finRotate k i))
+open ThesisLib
 
 /-- The relation `r` has no directed cycle. -/
 def Acyclic {V : Type*} (r : V → V → Prop) : Prop :=

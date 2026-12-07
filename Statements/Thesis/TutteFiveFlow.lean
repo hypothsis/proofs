@@ -1,5 +1,6 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit c74464adc399d66affb91213e7290d92c91615d0), TutteFiveFlow.lean, under the MIT License. Vendored by Thesis as Thesis.TutteFiveFlow. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit d2e20bd39290ceabd071db80b00c41c4ffcac4dd), TutteFiveFlow.lean, under the MIT License. Vendored by Thesis as Thesis.TutteFiveFlow. -/
 import Mathlib
+import ThesisLib.Multigraph.Flow
 
 namespace Thesis.TutteFiveFlow
 
@@ -17,21 +18,7 @@ A finite multigraph is given by a finite vertex type `V`, a finite edge type `E`
 
 namespace TutteFiveFlow
 
-variable {V E : Type*}
-
-/-- The edges with exactly one end in `S`. -/
-def cut (src tgt : E → V) (S : Set V) : Set E :=
-  {e | (src e ∈ S ∧ tgt e ∉ S) ∨ (src e ∉ S ∧ tgt e ∈ S)}
-
-/-- A multigraph is bridgeless when no vertex set is left by exactly one edge. An edge `e` is a bridge exactly when some vertex set `S` has `cut S = {e}`. -/
-def Bridgeless (src tgt : E → V) : Prop :=
-  ∀ S : Set V, (cut src tgt S).ncard ≠ 1
-
-/-- A nowhere-zero `k`-flow: an integer on every edge, nonzero and of absolute value less than `k`, such that at every vertex the total on edges leaving equals the total on edges entering. -/
-def HasNowhereZeroFlow [Fintype E] [DecidableEq V] (src tgt : E → V) (k : ℕ) : Prop :=
-  ∃ f : E → ℤ, (∀ e, f e ≠ 0 ∧ |f e| < k) ∧
-    ∀ v, ∑ e ∈ Finset.univ.filter (fun e => src e = v), f e =
-      ∑ e ∈ Finset.univ.filter (fun e => tgt e = v), f e
+open ThesisLib.Multigraph
 
 /-- Every finite bridgeless multigraph has a nowhere-zero 5-flow. Tutte conjectured this in 1954. The Petersen graph shows that 5 cannot be lowered to 4. Jaeger proved that 8 suffices and Seymour that 6 suffices; the value 5 is open. -/
 theorem tutte_five_flow (V E : Type) [Fintype V] [Fintype E] [DecidableEq V] (src tgt : E → V)

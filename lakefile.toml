@@ -8,6 +8,10 @@ git = "https://github.com/google-deepmind/formal-conjectures"
 rev = "e1528c85e79cbeb98f16943eeef9079c068c79e7"
 
 # Statements vendored from other benchmarks on the same Mathlib (PutnamBench, Apache 2.0; see Statements/PutnamBench), one module per problem, written by the checker's export_putnam.py (https://git.thsis.org/thsis/checker).
+# Definitions statements need that Mathlib does not have yet (vertex connectivity, clique minors, directed cycles, multigraph flows), maintained by Thesis on the pinned Mathlib; each says where it belongs upstream and is deleted once upstream has it. See ThesisLib/README.md.
+[[lean_lib]]
+name = "ThesisLib"
+
 [[lean_lib]]
 name = "Statements"
 globs = ["Statements.+"]

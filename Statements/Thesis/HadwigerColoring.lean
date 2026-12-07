@@ -1,5 +1,6 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit c74464adc399d66affb91213e7290d92c91615d0), HadwigerColoring.lean, under the MIT License. Vendored by Thesis as Thesis.HadwigerColoring. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit d2e20bd39290ceabd071db80b00c41c4ffcac4dd), HadwigerColoring.lean, under the MIT License. Vendored by Thesis as Thesis.HadwigerColoring. -/
 import Mathlib
+import ThesisLib.Graph.Minor
 
 namespace Thesis.HadwigerColoring
 
@@ -16,13 +17,9 @@ A clique minor of order `t` is given by its branch sets: `t` pairwise disjoint v
 
 namespace HadwigerColoring
 
-open SimpleGraph
+open ThesisLib
 
-/-- `G` has a $K_t$ minor: `t` pairwise disjoint vertex sets, each inducing a connected (so nonempty) subgraph, with an edge of `G` between any two of them. -/
-def HasCliqueMinor {V : Type*} (G : SimpleGraph V) (t : ℕ) : Prop :=
-  ∃ B : Fin t → Set V, (∀ i, (G.induce (B i)).Connected) ∧
-    (∀ i j, i ≠ j → Disjoint (B i) (B j)) ∧
-    ∀ i j, i ≠ j → ∃ u ∈ B i, ∃ v ∈ B j, G.Adj u v
+open SimpleGraph
 
 /--
 Every finite graph that is not $t$-colorable has a $K_{t+1}$ minor; equivalently, a graph with no $K_{t+1}$ minor can be properly colored with $t$ colors. Hadwiger conjectured this in 1943.

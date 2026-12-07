@@ -1,5 +1,6 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit c74464adc399d66affb91213e7290d92c91615d0), ThomassenLineGraph.lean, under the MIT License. Vendored by Thesis as Thesis.ThomassenLineGraph. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit d2e20bd39290ceabd071db80b00c41c4ffcac4dd), ThomassenLineGraph.lean, under the MIT License. Vendored by Thesis as Thesis.ThomassenLineGraph. -/
 import Mathlib
+import ThesisLib.Graph.Connectivity
 
 namespace Thesis.ThomassenLineGraph
 
@@ -15,11 +16,9 @@ namespace Thesis.ThomassenLineGraph
 
 namespace ThomassenLineGraph
 
-open SimpleGraph
+open ThesisLib
 
-/-- `G` is `k`-connected: it has more than `k` vertices and stays connected after deleting any fewer than `k` vertices. -/
-def IsKConnected {V : Type*} (G : SimpleGraph V) (k : ℕ) : Prop :=
-  k < Nat.card V ∧ ∀ S : Finset V, S.card < k → (G.induce ((S : Set V)ᶜ)).Connected
+open SimpleGraph
 
 /--
 Every 4-connected line graph is Hamiltonian. Thomassen conjectured this in 1986. By Ryjáček's closure it is equivalent to the Matthews–Sumner conjecture that every 4-connected claw-free graph is Hamiltonian. It is open.

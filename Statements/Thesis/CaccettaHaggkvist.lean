@@ -1,5 +1,6 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit c74464adc399d66affb91213e7290d92c91615d0), CaccettaHaggkvist.lean, under the MIT License. Vendored by Thesis as Thesis.CaccettaHaggkvist. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit d2e20bd39290ceabd071db80b00c41c4ffcac4dd), CaccettaHaggkvist.lean, under the MIT License. Vendored by Thesis as Thesis.CaccettaHaggkvist. -/
 import Mathlib
+import ThesisLib.Digraph.Cycle
 
 namespace Thesis.CaccettaHaggkvist
 
@@ -16,9 +17,7 @@ A digraph is modeled by its arc relation `adj` on a finite vertex type, with no 
 
 namespace CaccettaHaggkvist
 
-/-- `c` lists the vertices of a directed cycle of length `k` in order: `k ≥ 1`, the vertices are distinct, and each vertex has an arc to the next one, the last to the first. -/
-def IsDirectedCycle {V : Type*} (adj : V → V → Prop) {k : ℕ} (c : Fin k → V) : Prop :=
-  0 < k ∧ Function.Injective c ∧ ∀ i, adj (c i) (c (finRotate k i))
+open ThesisLib
 
 /--
 Let $r \geq 1$ and let $D$ be a loopless digraph on $n \geq 1$ vertices in which every vertex has out-degree at least $r$. Caccetta and Häggkvist conjectured in 1978 that $D$ has a directed cycle of length at most $\lceil n/r \rceil$. Here $\lceil n/r \rceil$ is written `(n + r - 1) / r`.

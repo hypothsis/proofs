@@ -1,5 +1,6 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit c74464adc399d66affb91213e7290d92c91615d0), FleischnerUniqueHamiltonian.lean, under the MIT License. Vendored by Thesis as Thesis.FleischnerUniqueHamiltonian. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit d2e20bd39290ceabd071db80b00c41c4ffcac4dd), FleischnerUniqueHamiltonian.lean, under the MIT License. Vendored by Thesis as Thesis.FleischnerUniqueHamiltonian. -/
 import Mathlib
+import ThesisLib.Graph.Connectivity
 
 namespace Thesis.FleischnerUniqueHamiltonian
 
@@ -14,9 +15,7 @@ namespace Thesis.FleischnerUniqueHamiltonian
 
 namespace FleischnerUniqueHamiltonian
 
-/-- `G` is `k`-connected: it has more than `k` vertices and stays connected after deleting any fewer than `k` vertices. -/
-def IsKConnected {V : Type*} (G : SimpleGraph V) (k : ℕ) : Prop :=
-  k < Nat.card V ∧ ∀ S : Finset V, S.card < k → (G.induce ((S : Set V)ᶜ)).Connected
+open ThesisLib
 
 /--
 Every finite 4-connected graph that has a Hamiltonian cycle has a second Hamiltonian cycle, one with a different edge set. Fleischner posed this conjecture in connection with his construction (2014) of uniquely Hamiltonian graphs of minimum degree 4, which shows that minimum degree 4 alone does not force a second Hamiltonian cycle.

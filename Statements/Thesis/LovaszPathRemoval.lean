@@ -1,5 +1,6 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit c74464adc399d66affb91213e7290d92c91615d0), LovaszPathRemoval.lean, under the MIT License. Vendored by Thesis as Thesis.LovaszPathRemoval. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit d2e20bd39290ceabd071db80b00c41c4ffcac4dd), LovaszPathRemoval.lean, under the MIT License. Vendored by Thesis as Thesis.LovaszPathRemoval. -/
 import Mathlib
+import ThesisLib.Graph.Connectivity
 
 namespace Thesis.LovaszPathRemoval
 
@@ -15,9 +16,7 @@ namespace Thesis.LovaszPathRemoval
 
 namespace LovaszPathRemoval
 
-/-- `G` is `k`-connected: it has more than `k` vertices and stays connected after deleting any fewer than `k` vertices. -/
-def IsKConnected {V : Type*} (G : SimpleGraph V) (k : ℕ) : Prop :=
-  k < Nat.card V ∧ ∀ S : Finset V, S.card < k → (G.induce ((S : Set V)ᶜ)).Connected
+open ThesisLib
 
 /--
 For every $k$ there is an $f(k)$ such that the following holds: if $G$ is a finite $f(k)$-connected graph and $s, t$ are vertices of $G$, then $G$ has a path $P$ from $s$ to $t$ such that the graph obtained from $G$ by deleting the vertices of $P$ is $k$-connected. Lovász posed this conjecture in 1975.

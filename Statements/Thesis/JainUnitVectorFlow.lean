@@ -1,5 +1,6 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit c74464adc399d66affb91213e7290d92c91615d0), JainUnitVectorFlow.lean, under the MIT License. Vendored by Thesis as Thesis.JainUnitVectorFlow. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit d2e20bd39290ceabd071db80b00c41c4ffcac4dd), JainUnitVectorFlow.lean, under the MIT License. Vendored by Thesis as Thesis.JainUnitVectorFlow. -/
 import Mathlib
+import ThesisLib.Multigraph.Flow
 
 namespace Thesis.JainUnitVectorFlow
 
@@ -15,13 +16,7 @@ A finite multigraph is given by a finite vertex type `V`, a finite edge type `E`
 
 namespace JainUnitVectorFlow
 
-/-- The edges with exactly one end in `S`. -/
-def cut {V E : Type*} (src tgt : E → V) (S : Set V) : Set E :=
-  {e | (src e ∈ S ∧ tgt e ∉ S) ∨ (src e ∉ S ∧ tgt e ∈ S)}
-
-/-- A multigraph is bridgeless when no vertex set is left by exactly one edge. An edge `e` is a bridge exactly when some vertex set `S` has `cut S = {e}`. -/
-def Bridgeless {V E : Type*} (src tgt : E → V) : Prop :=
-  ∀ S : Set V, (cut src tgt S).ncard ≠ 1
+open ThesisLib.Multigraph
 
 /--
 Every finite bridgeless multigraph has an $S^2$-flow: an assignment of a unit vector of $\mathbb{R}^3$ to each edge such that at every vertex the sum of the vectors on edges leaving equals the sum on edges entering. Kamal Jain posed this conjecture; it is recorded in the Open Problem Garden and discussed by Thomassen (2014).

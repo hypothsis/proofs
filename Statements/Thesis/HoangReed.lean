@@ -1,5 +1,6 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit c74464adc399d66affb91213e7290d92c91615d0), HoangReed.lean, under the MIT License. Vendored by Thesis as Thesis.HoangReed. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit d2e20bd39290ceabd071db80b00c41c4ffcac4dd), HoangReed.lean, under the MIT License. Vendored by Thesis as Thesis.HoangReed. -/
 import Mathlib
+import ThesisLib.Digraph.Cycle
 
 namespace Thesis.HoangReed
 
@@ -17,9 +18,7 @@ A digraph is modeled by its arc relation `adj` on a finite vertex type, with no 
 
 namespace HoangReed
 
-/-- `c` lists the vertices of a directed cycle of length `k` in order: `k ≥ 1`, the vertices are distinct, and each vertex has an arc to the next one, the last to the first. -/
-def IsDirectedCycle {V : Type*} (adj : V → V → Prop) {k : ℕ} (c : Fin k → V) : Prop :=
-  0 < k ∧ Function.Injective c ∧ ∀ i, adj (c i) (c (finRotate k i))
+open ThesisLib
 
 /--
 Every finite nonempty loopless digraph in which every vertex has out-degree at least $k$ contains directed cycles $C_1, \ldots, C_k$ such that, for each $j$, the cycle $C_j$ shares at most one vertex with $C_1 \cup \cdots \cup C_{j-1}$. Hoàng and Reed conjectured this in 1987.

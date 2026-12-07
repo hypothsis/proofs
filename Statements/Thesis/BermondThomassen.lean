@@ -1,5 +1,6 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit c74464adc399d66affb91213e7290d92c91615d0), BermondThomassen.lean, under the MIT License. Vendored by Thesis as Thesis.BermondThomassen. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit d2e20bd39290ceabd071db80b00c41c4ffcac4dd), BermondThomassen.lean, under the MIT License. Vendored by Thesis as Thesis.BermondThomassen. -/
 import Mathlib
+import ThesisLib.Digraph.Cycle
 
 namespace Thesis.BermondThomassen
 
@@ -17,9 +18,7 @@ A digraph is modeled by its arc relation `adj` on a finite vertex type, with no 
 
 namespace BermondThomassen
 
-/-- `c` lists the vertices of a directed cycle of length `m`: `m ≥ 1`, the vertices are distinct, and each vertex has an arc to the next one, the last to the first. -/
-def IsDirectedCycle {V : Type*} (adj : V → V → Prop) {m : ℕ} (c : Fin m → V) : Prop :=
-  0 < m ∧ Function.Injective c ∧ ∀ i, adj (c i) (c (finRotate m i))
+open ThesisLib
 
 /--
 Every finite nonempty loopless digraph in which every vertex has out-degree at least $2k - 1$ contains $k$ pairwise vertex-disjoint directed cycles. Bermond and Thomassen conjectured this in 1981. Thomassen proved $k = 2$, and Lichiardopol, Pór and Sereni proved $k = 3$. It is open in general.

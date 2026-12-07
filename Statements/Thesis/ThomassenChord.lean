@@ -1,5 +1,6 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit c74464adc399d66affb91213e7290d92c91615d0), ThomassenChord.lean, under the MIT License. Vendored by Thesis as Thesis.ThomassenChord. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit d2e20bd39290ceabd071db80b00c41c4ffcac4dd), ThomassenChord.lean, under the MIT License. Vendored by Thesis as Thesis.ThomassenChord. -/
 import Mathlib
+import ThesisLib.Graph.Connectivity
 
 namespace Thesis.ThomassenChord
 
@@ -13,11 +14,9 @@ namespace Thesis.ThomassenChord
 
 namespace ThomassenChord
 
-open SimpleGraph
+open ThesisLib
 
-/-- `G` is `k`-connected: it has more than `k` vertices and stays connected after deleting any fewer than `k` vertices. -/
-def IsKConnected {V : Type*} (G : SimpleGraph V) (k : ℕ) : Prop :=
-  k < Nat.card V ∧ ∀ S : Finset V, S.card < k → (G.induce ((S : Set V)ᶜ)).Connected
+open SimpleGraph
 
 /--
 Every longest cycle in a finite 3-connected graph has a chord: an edge of the graph joining two vertices of the cycle that is not itself an edge of the cycle. Thomassen conjectured this in 1976. He proved it for cubic graphs (1997), and it is open in general.
