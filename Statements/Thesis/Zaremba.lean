@@ -1,4 +1,4 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit 303cd7586254619bf7d67ccbcd69bda271c11d0e), Zaremba.lean, under the MIT License. Vendored by Thesis as Thesis.Zaremba. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit c74464adc399d66affb91213e7290d92c91615d0), Zaremba.lean, under the MIT License. Vendored by Thesis as Thesis.Zaremba. -/
 import Mathlib
 
 namespace Thesis.Zaremba

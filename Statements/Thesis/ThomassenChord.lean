@@ -1,4 +1,4 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit 303cd7586254619bf7d67ccbcd69bda271c11d0e), ThomassenChord.lean, under the MIT License. Vendored by Thesis as Thesis.ThomassenChord. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit c74464adc399d66affb91213e7290d92c91615d0), ThomassenChord.lean, under the MIT License. Vendored by Thesis as Thesis.ThomassenChord. -/
 import Mathlib
 
 namespace Thesis.ThomassenChord
