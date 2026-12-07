@@ -1,4 +1,4 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit d2e20bd39290ceabd071db80b00c41c4ffcac4dd), PathPartition.lean, under the MIT License. Vendored by Thesis as Thesis.PathPartition. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit a7f9ec2d840b0b34212af47bb3dfb85622086de9), PathPartition.lean, under the MIT License. Vendored by Thesis as Thesis.PathPartition. -/
 import Mathlib
 
 namespace Thesis.PathPartition
