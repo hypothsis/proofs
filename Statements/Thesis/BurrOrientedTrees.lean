@@ -1,4 +1,4 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit a7f9ec2d840b0b34212af47bb3dfb85622086de9), BurrOrientedTrees.lean, under the MIT License. Vendored by Thesis as Thesis.BurrOrientedTrees. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit 9b7792c02d0e82c8ad77090156729ef9452b0583), BurrOrientedTrees.lean, under the MIT License. Vendored by Thesis as Thesis.BurrOrientedTrees. -/
 import Mathlib
 
 namespace Thesis.BurrOrientedTrees
