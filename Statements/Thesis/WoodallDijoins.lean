@@ -1,4 +1,4 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit 9b7792c02d0e82c8ad77090156729ef9452b0583), WoodallDijoins.lean, under the MIT License. Vendored by Thesis as Thesis.WoodallDijoins. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit 15632d768f66510d8947d1741f8db92a3c864b99), WoodallDijoins.lean, under the MIT License. Vendored by Thesis as Thesis.WoodallDijoins. -/
 import Mathlib
 
 namespace Thesis.WoodallDijoins

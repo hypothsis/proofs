@@ -1,4 +1,4 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit 9b7792c02d0e82c8ad77090156729ef9452b0583), Polignac.lean, under the MIT License. Vendored by Thesis as Thesis.Polignac. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit 15632d768f66510d8947d1741f8db92a3c864b99), Polignac.lean, under the MIT License. Vendored by Thesis as Thesis.Polignac. -/
 import Mathlib
 
 namespace Thesis.Polignac
