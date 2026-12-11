@@ -1,4 +1,4 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit d8d1972bf50317057e9af579fdc6b25b014d0b32), Erdos471.lean, under the MIT License. Vendored by Thesis as Thesis.Erdos471. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit 83a6ebf77dfee2787c91d8efb4b52321798a8e40), Erdos471.lean, under the MIT License. Vendored by Thesis as Thesis.Erdos471. -/
 import Mathlib
 
 namespace Thesis.Erdos471

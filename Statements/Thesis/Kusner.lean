@@ -1,4 +1,4 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit d8d1972bf50317057e9af579fdc6b25b014d0b32), Kusner.lean, under the MIT License. Vendored by Thesis as Thesis.Kusner. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit 83a6ebf77dfee2787c91d8efb4b52321798a8e40), Kusner.lean, under the MIT License. Vendored by Thesis as Thesis.Kusner. -/
 import Mathlib
 
 namespace Thesis.Kusner
