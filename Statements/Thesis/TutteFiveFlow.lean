@@ -1,4 +1,4 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit 15632d768f66510d8947d1741f8db92a3c864b99), TutteFiveFlow.lean, under the MIT License. Vendored by Thesis as Thesis.TutteFiveFlow. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit d8d1972bf50317057e9af579fdc6b25b014d0b32), TutteFiveFlow.lean, under the MIT License. Vendored by Thesis as Thesis.TutteFiveFlow. -/
 import Mathlib
 import ThesisLib.Multigraph.Flow
 
