@@ -12,7 +12,7 @@ rev = "323cdb6a8974a4a44973400c4a503126abad1156"
 [[require]]
 name = "thesislib"
 git = "https://git.thsis.org/thsis/thesislib.git"
-rev = "4ed4d688cda9b50ff8dde291eb6060031061238f"
+rev = "d7eadbb5431b4b40738569f0eb02217b52312d7a"
 
 [[lean_lib]]
 name = "Statements"

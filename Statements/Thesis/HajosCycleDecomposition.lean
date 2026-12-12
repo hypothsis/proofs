@@ -1,4 +1,4 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit 83a6ebf77dfee2787c91d8efb4b52321798a8e40), HajosCycleDecomposition.lean, under the MIT License. Vendored by Thesis as Thesis.HajosCycleDecomposition. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit 3927a750c5a11f98f1282ea002a306badc8e2f94), HajosCycleDecomposition.lean, under the MIT License. Vendored by Thesis as Thesis.HajosCycleDecomposition. -/
 import Mathlib
 
 namespace Thesis.HajosCycleDecomposition
