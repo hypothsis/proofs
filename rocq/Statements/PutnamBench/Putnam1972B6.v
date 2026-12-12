@@ -1,4 +1,4 @@
-(* From PutnamBench (https://github.com/trishullab/PutnamBench, commit a635813f5edf297d928f9bd5ef8324a26bdde09c), coq/src/putnam_1972_b6.v, under the MIT License. Vendored by Thesis as Putnam1972B6: the comments are removed, and top-level Variable and Hypothesis declarations are written as Parameter and Axiom, the same assumptions, visible to a proof file. *)
+(* From PutnamBench (https://github.com/trishullab/PutnamBench, commit 5fb50bbcdc24954889e571005dee91c199384360), coq/src/putnam_1972_b6.v, under the MIT License. Vendored by Thesis as Putnam1972B6: the comments are removed, and top-level Variable and Hypothesis declarations are written as Parameter and Axiom, the same assumptions, visible to a proof file. *)
 Require Import Nat Reals. From Coquelicot Require Import Complex Hierarchy.
 
 Theorem putnam_1972_b6

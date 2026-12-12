@@ -1,4 +1,4 @@
-(* From PutnamBench (https://github.com/trishullab/PutnamBench, commit a635813f5edf297d928f9bd5ef8324a26bdde09c), coq/src/putnam_1975_b5.v, under the MIT License. Vendored by Thesis as Putnam1975B5: the comments are removed, and top-level Variable and Hypothesis declarations are written as Parameter and Axiom, the same assumptions, visible to a proof file. *)
+(* From PutnamBench (https://github.com/trishullab/PutnamBench, commit 5fb50bbcdc24954889e571005dee91c199384360), coq/src/putnam_1975_b5.v, under the MIT License. Vendored by Thesis as Putnam1975B5: the comments are removed, and top-level Variable and Hypothesis declarations are written as Parameter and Axiom, the same assumptions, visible to a proof file. *)
 From mathcomp Require Import all_ssreflect ssrnum ssralg ring_quotient.
 From mathcomp Require Import reals sequences exp topology normedtype derive.
 From mathcomp Require Import classical_sets.

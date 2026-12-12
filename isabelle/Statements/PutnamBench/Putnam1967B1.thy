@@ -1,4 +1,4 @@
-(* From PutnamBench (https://github.com/trishullab/PutnamBench, commit a635813f5edf297d928f9bd5ef8324a26bdde09c), isabelle/putnam_1967_b1.thy, under the Apache License 2.0. Vendored by Thesis as the theory Putnam1967B1; only the comments are removed. *)
+(* From PutnamBench (https://github.com/trishullab/PutnamBench, commit 5fb50bbcdc24954889e571005dee91c199384360), isabelle/putnam_1967_b1.thy, under the Apache License 2.0. Vendored by Thesis as the theory Putnam1967B1; only the comments are removed. *)
 theory Putnam1967B1
   imports Complex_Main "HOL-Analysis.Elementary_Metric_Spaces" "HOL-Analysis.Elementary_Topology" "HOL-Analysis.Linear_Algebra" "HOL-Analysis.Finite_Cartesian_Product" "HOL-Analysis.Line_Segment" "HOL-Number_Theory.Cong"
 begin

@@ -1,4 +1,4 @@
-(* From PutnamBench (https://github.com/trishullab/PutnamBench, commit a635813f5edf297d928f9bd5ef8324a26bdde09c), isabelle/putnam_1965_b5.thy, under the Apache License 2.0. Vendored by Thesis as the theory Putnam1965B5; only the comments are removed. *)
+(* From PutnamBench (https://github.com/trishullab/PutnamBench, commit 5fb50bbcdc24954889e571005dee91c199384360), isabelle/putnam_1965_b5.thy, under the Apache License 2.0. Vendored by Thesis as the theory Putnam1965B5; only the comments are removed. *)
 theory Putnam1965B5
   imports Complex_Main "HOL-Library.Cardinality"
 begin

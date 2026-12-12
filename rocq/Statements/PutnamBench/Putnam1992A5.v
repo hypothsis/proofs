@@ -1,4 +1,4 @@
-(* From PutnamBench (https://github.com/trishullab/PutnamBench, commit a635813f5edf297d928f9bd5ef8324a26bdde09c), coq/src/putnam_1992_a5.v, under the MIT License. Vendored by Thesis as Putnam1992A5: the comments are removed, and top-level Variable and Hypothesis declarations are written as Parameter and Axiom, the same assumptions, visible to a proof file. *)
+(* From PutnamBench (https://github.com/trishullab/PutnamBench, commit 5fb50bbcdc24954889e571005dee91c199384360), coq/src/putnam_1992_a5.v, under the MIT License. Vendored by Thesis as Putnam1992A5: the comments are removed, and top-level Variable and Hypothesis declarations are written as Parameter and Axiom, the same assumptions, visible to a proof file. *)
 Require Import BinPos Nat ZArith.
 Theorem putnam_1992_a5
     (k := fix count_ones (n : positive) : nat :=

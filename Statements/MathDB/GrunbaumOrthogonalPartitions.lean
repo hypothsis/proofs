@@ -1,4 +1,4 @@
-/- From MathDB's Lean statements (https://github.com/mathdb-lean/problems, commit 7df8163222a14368349a6eb38a3d416c56fbf039), problems/364279/AGrunbaumOrthogonalPartitions.lean, under the Apache License 2.0 (Copyright 2026 The mathdb-lean Authors; parts Copyright 2025 The Formal Conjectures Authors, as each file's own notice says). Vendored by Thesis as MathDB.GrunbaumOrthogonalPartitions: the file states the problem as `Problem.Target`, here a theorem left to prove; nothing else changes. -/
+/- From MathDB's Lean statements (https://github.com/mathdb-lean/problems, commit a112aa3920fb2ca51721c59b0fb85732c340fe72), problems/364279/AGrunbaumOrthogonalPartitions.lean, under the Apache License 2.0 (Copyright 2026 The mathdb-lean Authors; parts Copyright 2025 The Formal Conjectures Authors, as each file's own notice says). Vendored by Thesis as MathDB.GrunbaumOrthogonalPartitions: the file states the problem as `Problem.Target`, here a theorem left to prove; nothing else changes. -/
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Analysis.Convex.Basic
 

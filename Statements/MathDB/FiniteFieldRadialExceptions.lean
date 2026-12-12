@@ -1,4 +1,4 @@
-/- From MathDB's Lean statements (https://github.com/mathdb-lean/problems, commit 7df8163222a14368349a6eb38a3d416c56fbf039), problems/354639/AFiniteFieldRadialExceptions.lean, under the Apache License 2.0 (Copyright 2026 The mathdb-lean Authors; parts Copyright 2025 The Formal Conjectures Authors, as each file's own notice says). Vendored by Thesis as MathDB.FiniteFieldRadialExceptions: the file states the problem as `Problem.Target`, here a theorem left to prove; nothing else changes. -/
+/- From MathDB's Lean statements (https://github.com/mathdb-lean/problems, commit a112aa3920fb2ca51721c59b0fb85732c340fe72), problems/354639/AFiniteFieldRadialExceptions.lean, under the Apache License 2.0 (Copyright 2026 The mathdb-lean Authors; parts Copyright 2025 The Formal Conjectures Authors, as each file's own notice says). Vendored by Thesis as MathDB.FiniteFieldRadialExceptions: the file states the problem as `Problem.Target`, here a theorem left to prove; nothing else changes. -/
 import Mathlib.Algebra.Field.Defs
 import Mathlib.Algebra.Module.Pi
 import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Defs

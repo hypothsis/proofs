@@ -1,4 +1,4 @@
-(* From PutnamBench (https://github.com/trishullab/PutnamBench, commit a635813f5edf297d928f9bd5ef8324a26bdde09c), isabelle/putnam_1987_b5.thy, under the Apache License 2.0. Vendored by Thesis as the theory Putnam1987B5; only the comments are removed. *)
+(* From PutnamBench (https://github.com/trishullab/PutnamBench, commit 5fb50bbcdc24954889e571005dee91c199384360), isabelle/putnam_1987_b5.thy, under the Apache License 2.0. Vendored by Thesis as the theory Putnam1987B5; only the comments are removed. *)
 theory Putnam1987B5
   imports Complex_Main "HOL-Analysis.Finite_Cartesian_Product"
 begin
