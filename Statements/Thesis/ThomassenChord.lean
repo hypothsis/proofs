@@ -1,4 +1,4 @@
-/- From Thesis (https://git.thsis.org/thsis/checker, commit 3927a750c5a11f98f1282ea002a306badc8e2f94), ThomassenChord.lean, under the MIT License. Vendored by Thesis as Thesis.ThomassenChord. -/
+/- From Thesis (https://git.thsis.org/thsis/checker, commit 274f8ec1d5809a755ee3177a79a74b40b8b9f152), ThomassenChord.lean, under the MIT License. Vendored by Thesis as Thesis.ThomassenChord. -/
 import Mathlib
 import ThesisLib.Graph.Connectivity
 
